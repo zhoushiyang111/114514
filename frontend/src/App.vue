@@ -89,6 +89,8 @@ const playerName = ref('player')
 const gridState = ref(null)
 const history = ref([])
 const boardRef = ref(null)
+const leaderboard = ref([])
+const leaderboardLoading = ref(false)
 
 const stats = computed(() => {
   if (!gridState.value) return null
@@ -167,6 +169,20 @@ function undo() {
   gridState.value.winAt = null
 }
 
+async function fetchLeaderboard() {
+  leaderboardLoading.value = true
+  try {
+    const res = await fetch('/api/scores?limit=20')
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = await res.json()
+    leaderboard.value = data
+  } catch {
+    leaderboard.value = []
+  } finally {
+    leaderboardLoading.value = false
+  }
+}
+
 async function submitScoreIfPossible() {
   if (!gridState.value || !won.value) return
   const durationMs = (gridState.value.winAt ?? Date.now()) - gridState.value.startedAt
@@ -182,6 +198,7 @@ async function submitScoreIfPossible() {
         durationMs,
       }),
     })
+    await fetchLeaderboard()
   } catch {
     // ignore
   }
@@ -258,6 +275,7 @@ function handleKey(e) {
 onMounted(async () => {
   await fetchLevels()
   loadSelectedLevel()
+  await fetchLeaderboard()
   window.addEventListener('keydown', handleKey, { passive: false })
 })
 
@@ -307,6 +325,39 @@ onUnmounted(() => {
           <div v-for="it in legend" :key="it.ch" class="legendItem">
             <span class="chip" :data-ch="it.ch">{{ it.ch === ' ' ? '·' : it.ch }}</span>
             <span>{{ it.label }}</span>
+          </div>
+        </div>
+
+        <div class="panelTitle" style="margin-top: 14px">排行榜</div>
+        <div class="leaderboard">
+          <div v-if="leaderboardLoading" class="leaderboardEmpty">加载中...</div>
+          <div v-else-if="leaderboard.length === 0" class="leaderboardEmpty">暂无记录，快来通关吧！</div>
+          <div v-else>
+            <div class="leaderboardHeader">
+              <div></div>
+              <div>玩家</div>
+              <div class="leaderboardHeaderMoves">步数</div>
+              <div class="leaderboardHeaderTime">用时</div>
+              <div class="leaderboardHeaderLevel">关卡</div>
+            </div>
+            <div class="leaderboardList">
+              <div
+                v-for="(score, index) in leaderboard"
+                :key="`${score.at}-${index}`"
+                class="leaderboardItem"
+              >
+                <span
+                  class="leaderboardRank"
+                  :class="{ rank1: index === 0, rank2: index === 1, rank3: index === 2 }"
+                >
+                  {{ index + 1 }}
+                </span>
+                <span class="leaderboardPlayer" :title="score.player">{{ score.player }}</span>
+                <span class="leaderboardMoves">{{ score.moves }}</span>
+                <span class="leaderboardTime">{{ Math.round(score.durationMs / 1000) }}s</span>
+                <span class="leaderboardLevel">{{ score.levelId }}</span>
+              </div>
+            </div>
           </div>
         </div>
 
