@@ -195,22 +195,32 @@ function handleKey(e) {
     return
   }
 
-  if (e.key === 'r' || e.key === 'R') {
+  if (e.code === 'KeyR' || e.key === 'r' || e.key === 'R') {
     e.preventDefault()
     resetLevel()
     return
   }
-  if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
+  if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyZ' || e.key === 'z' || e.key === 'Z')) {
     e.preventDefault()
     undo()
     return
   }
 
-  const map = {
+  const arrowMap = {
     ArrowUp: [0, -1],
     ArrowDown: [0, 1],
     ArrowLeft: [-1, 0],
     ArrowRight: [1, 0],
+  }
+  
+  const wasdCodeMap = {
+    KeyW: [0, -1],
+    KeyS: [0, 1],
+    KeyA: [-1, 0],
+    KeyD: [1, 0],
+  }
+  
+  const wasdKeyMap = {
     w: [0, -1],
     s: [0, 1],
     a: [-1, 0],
@@ -220,7 +230,8 @@ function handleKey(e) {
     A: [-1, 0],
     D: [1, 0],
   }
-  const dir = map[e.key]
+  
+  const dir = arrowMap[e.key] || wasdCodeMap[e.code] || wasdKeyMap[e.key]
   if (!dir) return
   e.preventDefault()
 
