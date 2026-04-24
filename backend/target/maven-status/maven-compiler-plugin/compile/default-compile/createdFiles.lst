@@ -1,0 +1,9 @@
+com\example\sokoban\scores\ScoreRepository.class
+com\example\sokoban\scores\ScoreController.class
+com\example\sokoban\levels\LevelController.class
+com\example\sokoban\scores\SubmitScoreRequest.class
+com\example\sokoban\config\WebConfig.class
+com\example\sokoban\levels\LevelRepository.class
+com\example\sokoban\levels\LevelDto.class
+com\example\sokoban\scores\ScoreDto.class
+com\example\sokoban\SokobanBackendApplication.class
